@@ -2,6 +2,7 @@ using System.Text;
 using HackathonApi.Data;
 using HackathonApi.Models;
 using HackathonApi.OpenApi;
+using HackathonApi.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -61,6 +62,9 @@ builder.Services.AddOpenApi(options =>
 });
 
 var app = builder.Build();
+
+// One-time demo data for users created before accounts existed (skips users who already have accounts).
+await DemoDataSeeder.SeedMissingAccountsAsync(app.Services);
 
 if (app.Environment.IsDevelopment())
 {

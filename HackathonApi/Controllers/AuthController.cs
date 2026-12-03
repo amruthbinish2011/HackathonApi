@@ -1,8 +1,10 @@
 using System.Security.Claims;
 using System.Text;
+using HackathonApi.Auth;
 using HackathonApi.Data;
 using HackathonApi.Dtos;
 using HackathonApi.Models;
+using HackathonApi.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -38,6 +40,7 @@ public class AuthController(
             CreatedAt = DateTime.UtcNow
         };
         user.PasswordHash = passwordHasher.HashPassword(user, request.Password);
+        user.Accounts.AddRange(DemoData.CreateAccounts()); // demo Savings + Current accounts, saved with the user
 
         db.Users.Add(user);
         try
@@ -84,8 +87,7 @@ public class AuthController(
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Me()
     {
-        var sub = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-        if (!int.TryParse(sub, out var userId))
+        if (User.GetUserId() is not { } userId)
             return Unauthorized();
 
         var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == userId);
